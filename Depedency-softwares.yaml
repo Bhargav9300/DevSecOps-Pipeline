@@ -1,0 +1,1 @@
+#This Ansible playbook will hold commands to install K8s, Docker and Terraform in the spinned up EC2 Instance
