@@ -27,6 +27,9 @@ output "current_user" {
 
 resource "aws_vpc" "terraform_vpc" {
     cidr_block = "10.0.0.0/16"
+    tags = {
+      name = "terraform_vpc"
+    }
 
 }
 
@@ -34,10 +37,16 @@ resource "aws_subnet" "terr-subnet" {
     vpc_id = aws_vpc.terraform_vpc.id
     cidr_block = "10.0.0.0/24"
     map_public_ip_on_launch = "true"
+    tags = {
+        name = "terraform_subnet"
+    }
 }
 
 resource "aws_internet_gateway" "terr-igw" {
     vpc_id = aws_vpc.terraform_vpc.id
+    tags = {
+        name = "terraform-igw"
+    }
 }
 
 resource "aws_route_table" "terr-sub-rt" {
@@ -45,6 +54,9 @@ resource "aws_route_table" "terr-sub-rt" {
     route {
         cidr_block = "0.0.0.0/0"
         gateway_id = aws_internet_gateway.terr-igw.id
+    }
+    tags = {
+        name = "terraform-RT"
     }
 }
 
@@ -91,7 +103,7 @@ data "aws_ami" "image" {
 
 
 resource "aws_instance" "terraform-ec2" {
-    ami = data.aws_ami.image.name
+    ami = data.aws_ami.image.id
     instance_type = "m7i-flex.large"
     subnet_id = aws_subnet.terr-subnet.id
     vpc_security_group_ids = [aws_security_group.terr-sg.id]
@@ -104,6 +116,9 @@ resource "aws_instance" "terraform-ec2" {
     root_block_device {
         volume_size = 30
         volume_type = "gp3"
+    }
+    tags = {
+        name = "terraform-EC2"
     }
 }
 
