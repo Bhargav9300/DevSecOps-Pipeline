@@ -101,6 +101,18 @@ data "aws_ami" "image" {
 
 }
 
+resource "aws_eip" "terr-eip" {
+    domain = "vpc"
+    instance = aws_instance.terraform-ec2.id
+
+    depends_on = [aws_internet_gateway.terr-igw]
+}
+
+
+output "elastic_ip" {
+    value = aws_eip.terr-eip.public_ip
+}
+
 
 resource "aws_instance" "terraform-ec2" {
     ami = data.aws_ami.image.id
