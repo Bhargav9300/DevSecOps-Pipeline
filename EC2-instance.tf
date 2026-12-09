@@ -1,0 +1,116 @@
+# Code to create EC2 instance in AWS along with a Subnet, VPC, Security Group, Key Pair and elastic IP address.terraform {
+
+terraform {
+    required_providers {
+      aws = {
+        source = "hashicorp/aws"
+        version  = "~> 6.0"
+      }
+    }
+}
+
+provider "aws" {
+    region = "ap-south-1"
+}
+
+data "aws_caller_identity" "current" {}
+
+data "aws_availability_zones" "availability" {}
+
+output av_zones {
+    value = data.aws_availability_zones.availability.names[0]
+}
+
+output "current_user" {
+    value = data.aws_caller_identity.current
+}
+
+resource "aws_vpc" "terraform_vpc" {
+    cidr_block = "10.0.0.0/16"
+
+}
+
+resource "aws_subnet" "terr-subnet" {
+    vpc_id = aws_vpc.terraform_vpc.id
+    cidr_block = "10.0.0.0/24"
+    map_public_ip_on_launch = "true"
+}
+
+resource "aws_internet_gateway" "terr-igw" {
+    vpc_id = aws_vpc.terraform_vpc.id
+}
+
+resource "aws_route_table" "terr-sub-rt" {
+    vpc_id = aws_vpc.terraform_vpc.id
+    route {
+        cidr_block = "0.0.0.0/0"
+        gateway_id = aws_internet_gateway.terr-igw.id
+    }
+}
+
+resource "aws_route_table_association" "terr-sub-tr-association" {
+    route_table_id = aws_route_table.terr-sub-rt.id
+    subnet_id = aws_subnet.terr-subnet.id
+}
+
+resource "aws_security_group" "terr-sg" {
+    name = "terraform-SG"
+    vpc_id = aws_vpc.terraform_vpc.id
+
+    ingress {
+        from_port = 22
+        to_port = 22
+        protocol = "tcp"
+        cidr_blocks = ["49.37.146.97/32"]
+    }
+
+    egress {
+        from_port = 0
+        to_port = 0
+        protocol = "-1"
+        cidr_blocks = ["0.0.0.0/0"]
+    }
+}
+
+resource "aws_key_pair" "terr-key-pair" {
+    key_name = "terraform-spinup"
+    public_key = file(pathexpand("~/.ssh/terraform-spinup.pub"))
+}
+
+
+data "aws_ami" "image" {
+    most_recent = true
+    owners = ["099720109477"] # Something like company ID for Ubuntu
+    filter {
+        name = "name"
+        values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+
+    }
+
+}
+
+
+resource "aws_instance" "terraform-ec2" {
+    ami = data.aws_ami.image.name
+    instance_type = "m7i-flex.large"
+    subnet_id = aws_subnet.terr-subnet.id
+    vpc_security_group_ids = [aws_security_group.terr-sg.id]
+    key_name = aws_key_pair.terr-key-pair.key_name
+
+    instance_market_options {
+      market_type = "spot"
+    }
+
+    root_block_device {
+        volume_size = 30
+        volume_type = "gp3"
+    }
+}
+
+
+output "aws_image_names" {
+    value = data.aws_ami.image.name
+}
+
+
+

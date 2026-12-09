@@ -4,3 +4,4 @@
 *.tfplan
 *.tfvars
 *.pem
+Claude_Inputs/
