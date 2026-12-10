@@ -5,3 +5,5 @@
 *.tfvars
 *.pem
 Claude_Inputs/
+inventory.ini
+

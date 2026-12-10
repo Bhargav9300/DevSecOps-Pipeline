@@ -1,1 +1,31 @@
 #This Ansible playbook will hold commands to install K8s, Docker and Terraform in the spinned up EC2 Instance
+- name: Configure Setup for DevOps Lab
+  hosts: terraform-instance
+  become: true # Runs tasks with elevated privileges - like sudo
+  tasks:
+    - name: Wait for SSH to be ready
+      wait_for_connection:
+        timeout: 120
+
+    - name: Docker Setup and Pre-reqs
+      apt:
+        name:
+          - docker.io
+          - python3-debian
+          - curl
+        update_cache: true
+
+    - name: Start and Enable Docker
+      service:
+        name: docker
+        state: started
+        enabled: true 
+
+    - name: Update docker group with ubuntu user
+      user:
+        name: ubuntu
+        groups: docker
+        append: true
+
+      
+    

@@ -65,6 +65,14 @@ resource "aws_route_table_association" "terr-sub-tr-association" {
     subnet_id = aws_subnet.terr-subnet.id
 }
 
+data "http" "my_public_ip" {
+    url = "https://checkip.amazonaws.com"
+}
+
+locals {
+    my_cidr = "${chomp(data.http.my_public_ip.response_body)}/32"
+}
+
 resource "aws_security_group" "terr-sg" {
     name = "terraform-SG"
     vpc_id = aws_vpc.terraform_vpc.id
@@ -73,7 +81,7 @@ resource "aws_security_group" "terr-sg" {
         from_port = 22
         to_port = 22
         protocol = "tcp"
-        cidr_blocks = ["49.37.146.97/32"]
+        cidr_blocks = [local.my_cidr]
     }
 
     egress {
@@ -137,6 +145,11 @@ resource "aws_instance" "terraform-ec2" {
 
 output "aws_image_names" {
     value = data.aws_ami.image.name
+}
+
+resource "local_file" "inventory_file_ans" {
+    filename = "${path.module}/inventory.ini"
+    content = "[terraform-instance]\n${aws_eip.terr-eip.public_ip} ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/terraform-spinup\n"
 }
 
 
