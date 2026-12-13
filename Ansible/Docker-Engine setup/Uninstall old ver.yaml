@@ -1,0 +1,23 @@
+#This Ansible playbook removes old version of docker depenencies to make way for latest versions as part of - https://docs.docker.com/engine/install/ubuntu/
+
+#sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)
+
+- name: Handle old versions
+  hosts: terraform-instance
+  become: true
+  tasks:
+    - name: Remove old packages
+      apt:
+        name:
+          - docekr.io
+          - docker-compose
+          - docker-compose-v2
+          - docker-doc
+          - docker-buildx
+          - podman-docker
+          - containerd
+          - runc
+        state: asbsent
+        purge: true 
+        
+#state: absent is like "apt remove" It leaves config files and your data in /var/lib/docker. Add purge: true to remove those too, which deletes images and volumes.
