@@ -1,0 +1,5 @@
+- import_playbook: connect.yaml
+- import_playbook: Uninstall-old-ver.yaml
+- import_playbook: Install-new-versions.yaml
+- import_playbook: Install-Kubectl.yaml
+- import_playbook: terraform-install.yaml

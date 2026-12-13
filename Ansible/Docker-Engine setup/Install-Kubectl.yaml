@@ -1,14 +1,29 @@
 # This file installs kubectl tool
 
-- name: Install Kubectl
+- name: Install kubectl
   become: true
   hosts: terraform-instance
   tasks:
-    - name: Download package
-      get_url:
-        url: curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+    - name: Download kubectl
+      shell: curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+      args:
+        chdir: /tmp
+        creates: /tmp/kubectl
 
-    - name: Validate Binary
-      get_url:
-        url: curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl.sha256"
+    - name: Download the checksum
+      shell: curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl.sha256"
+      args:
+        chdir: /tmp
+        creates: /tmp/kubectl.sha256
 
+    - name: Validate the binary
+      shell: echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
+      args:
+        chdir: /tmp
+      changed_when: false
+
+    - name: Install kubectl
+      command: install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+      args:
+        chdir: /tmp
+        creates: /usr/local/bin/kubectl

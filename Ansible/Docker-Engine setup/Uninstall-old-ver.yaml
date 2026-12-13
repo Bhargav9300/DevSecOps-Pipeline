@@ -17,7 +17,7 @@
           - podman-docker
           - containerd
           - runc
-        state: asbsent
+        state: absent
         purge: true 
         
 #state: absent is like "apt remove" It leaves config files and your data in /var/lib/docker. Add purge: true to remove those too, which deletes images and volumes.

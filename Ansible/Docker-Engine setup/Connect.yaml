@@ -1,0 +1,7 @@
+- name: Configure Setup for DevOps Lab
+  hosts: terraform-instance
+  become: true # Runs tasks with elevated privileges - like sudo
+  tasks:
+    - name: Wait for SSH to be ready
+      wait_for_connection:
+        timeout: 120
