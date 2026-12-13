@@ -1,0 +1,45 @@
+- name: Cloning Git repo
+  hosts: terraform-instance
+  tasks:
+    - name: Install git
+      apt:
+        name: git
+        update_cache: true
+      become: true
+    
+    # - name: Create Project Folder
+    #   file:
+    #     path: /home/ubuntu/OpenTelemetry_Proj
+    #     state: "directory"
+    #     mode: "0755"
+
+    - name: Create Project Folders
+      file: 
+        path: "{{ item }}"
+        state: "directory"
+        mode: "0755"
+      vars:
+        base: /home/ubuntu
+      loop:
+        - OpenTelemetry_Proj
+        - my_repo
+
+
+    # - name: Cloning Repo
+    #   git:
+    #     repo: https://github.com/iam-veeramalla/ultimate-devops-project-demo.git
+    #     dest: /home/ubuntu/OpenTelemetry_Proj
+    #     version: main
+
+    - name: Cloning Repos
+      git:
+        repo: "{{ item.repo }}"
+        dest: "{{ item.dest }}"
+        version: main
+      loop:
+        - repo: https://github.com/iam-veeramalla/ultimate-devops-project-demo.git
+          dest: /home/ubuntu/OpenTelemetry_Proj
+        - repo: https://github.com/Bhargav9300/DevSecOps-Pipeline.git
+          dest: /home/ubuntu/my_repo
+
+      
